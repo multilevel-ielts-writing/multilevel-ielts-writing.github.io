@@ -1465,6 +1465,18 @@ code.rkey{font:600 1.05rem/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monosp
 .v57-al{font-weight:700;font-size:.82rem;color:var(--ink-2);margin-bottom:3px}
 .v57-ax{white-space:pre-line;font-family:var(--font-read,inherit);color:var(--ink)}
 @media (max-width:560px){.v57{padding:10px}.v57-paper{padding:10px 9px 6px;font-size:.9rem}}
+
+/* v58: streak badges and place signs in the results list */
+.rnm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.rnmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.rbdg{display:inline-flex;gap:3px;flex-wrap:wrap}
+.rb{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:13px;line-height:1;background:rgba(255,207,63,.16);border:1.5px solid rgba(242,165,22,.75);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.rplc{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;color:#3b2a00;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.rplc.g{background:linear-gradient(135deg,#ffe27a,#f2a516);animation:rplcg 2.4s ease-in-out infinite}
+.rplc.s{background:linear-gradient(135deg,#eef3fa,#9aa6b8);color:#1f2937}
+.rplc.b{background:linear-gradient(135deg,#f6c79c,#c9814a);color:#3a1d06}
+@keyframes rplcg{0%,100%{box-shadow:0 2px 6px rgba(0,0,0,.2)}50%{box-shadow:0 0 0 4px rgba(242,165,22,.35)}}
+@media (prefers-reduced-motion:reduce){.rplc.g{animation:none}}
 </style>
 <div id="demo-slot"></div>
 <div class="app">
@@ -3310,7 +3322,7 @@ renderCheck=function(root){
     s1,s2,s3,go_,qFile,aFile))};
 
 /* ===== v24: progress backup on the server, sign-in code, error reports, feedback ===== */
-var APP_VER="57";
+var APP_VER="58";
 var SYNC={timer:null,busy:!1,restoring:!1};
 function syncMeta(){try{return JSON.parse(localStorage.getItem("ws.sync")||"{}")||{}}catch(e){return{}}}
 function setSyncMeta(m){try{localStorage.setItem("ws.sync",JSON.stringify(m))}catch(e){}}
@@ -4751,6 +4763,11 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)setT
 
 /* ---- results list: the same level is the same place (C1 = 1st, B2 = 2nd …), inside one place by XP ---- */
 function tierOf(best){var s=String(best||""),m=s.match(/Band\s*([\d.]+)/);if(m)return parseFloat(m[1]);m=s.match(/[ABC][12]/);if(m)return LVR[m[0]];return/past/.test(s)?0.5:0}
+/* v58: next to each name, the streak badges the learner has earned (3, 7, 15 … days) and a sign for the 1st, 2nd and 3rd place */
+function v58place(p){var m={1:["👑","Lider","g"],2:["💎","2-örin","s"],3:["⭐","3-örin","b"]}[p];return m?h("span",{class:"rplc "+m[2],title:m[1]},m[0]+" "+m[1]):null}
+function v58badges(r){try{var n=Number(r.streak)||0,gf={};if(r.me){var st=get();gf=st.gifts||{};try{n=Math.max(n,streak())}catch(e){}}
+  var got=PLAY_MS.filter(function(m){return n>=m[0]||gf[m[0]]});if(!got.length)return null;
+  return h("span",{class:"rbdg","aria-label":"Nişonlar: "+got.map(function(m){return m[0]+" kun"}).join(", ")},got.map(function(m){return h("span",{class:"rb",title:m[0]+" kun · "+m[2]},m[3])}))}catch(e){return null}}
 function leagueList(rows){var list=h("ol",{class:"rlist league"}),sorted=rows.slice().sort(function(a,b){return tierOf(b.best)-tierOf(a.best)||(b.xp||0)-(a.xp||0)});
   if(!sorted.length){list.append(h("li",{class:"rempty small"},"Hali heç kim yöq. Birinçi bölib qoling!"));return{list:list,me:null}}
   var place=0,last=null,me=null;
@@ -4761,7 +4778,7 @@ function leagueList(rows){var list=h("ol",{class:"rlist league"}),sorted=rows.sl
     list.append(h("li",{class:"rrow"+(r.me?" me":"")},
       h("span",{class:"rpos"+(p&&p<=3?" top"+p:"")},p?String(p):"–"),
       h("span",{class:"rav"},String(r.nick||"?").charAt(0).toUpperCase()),
-      h("span",{class:"rname"},h("b",null,r.nick+(r.me?" (siz)":"")),h("span",{class:"tiny"},(r.xp||0)+" XP"+(r.streak?" · 🔥 "+r.streak+" kun":""))),
+      h("span",{class:"rname"},h("b",{class:"rnm"},v58place(p),h("span",{class:"rnmt"},r.nick+(r.me?" (siz)":"")),v58badges(r)),h("span",{class:"tiny"},(r.xp||0)+" XP"+(r.streak?" · 🔥 "+r.streak+" kun":""))),
       h("span",{class:"rbest"+(r.best?"":" none")},r.best||"natija yöq")))});
   return{list:list,me:me,top:sorted.length&&tierOf(sorted[0].best)>0?sorted[0].best:""}}
 var _ratingV24=renderRating;
