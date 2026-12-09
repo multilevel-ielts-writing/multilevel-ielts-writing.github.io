@@ -1153,7 +1153,7 @@ code.rkey{font:600 1.05rem/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monosp
 .admact{white-space:nowrap}
 .danger-t{color:#b4232a!important}
 .adm td:nth-child(6),.adm td:nth-child(7){white-space:nowrap}
-/* v36 donation card */
+/* v60 donation: ask to mark the transfer */ .dnt-ask{margin:12px 0 0;padding:12px 14px;border-radius:14px;border:1px dashed rgba(255,214,102,.55);background:rgba(255,214,102,.08);color:#f3eefc;font-size:.9rem;line-height:1.5} .dnt-ask-t{margin:0 0 10px} .dnt-tag{display:inline-block;padding:0 8px;border-radius:8px;background:#ffd666;color:#1b1340;letter-spacing:.02em} .dnt-msg{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)} .dnt-msg:hover{background:rgba(255,255,255,.2)} /* v36 donation card */
 .dnt-ov{position:fixed;inset:0;z-index:9000;background:rgba(10,14,40,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;box-sizing:border-box;animation:dntfade .2s ease}
 @media (min-width:700px){.dnt-ov{align-items:center}}
 .dnt-sheet{width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,#1b1f4d,#14173a);color:#eef0ff;border-radius:24px;padding:14px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:dntup .28s ease;box-sizing:border-box}
@@ -3372,7 +3372,7 @@ renderCheck=function(root){
     s1,s2,s3,go_,qFile,aFile))};
 
 /* ===== v24: progress backup on the server, sign-in code, error reports, feedback ===== */
-var APP_VER="59";
+var APP_VER="60";
 var SYNC={timer:null,busy:!1,restoring:!1};
 function syncMeta(){try{return JSON.parse(localStorage.getItem("ws.sync")||"{}")||{}}catch(e){return{}}}
 function setSyncMeta(m){try{localStorage.setItem("ws.sync",JSON.stringify(m))}catch(e){}}
@@ -4166,6 +4166,9 @@ function showDonate(preview){
       h("span",{class:"dnt-chip","aria-hidden":"true"}),numEl,
       h("div",{class:"dnt-bot"},h("span",{class:"dnt-name"},d.name||""),h("span",{class:"dnt-own"},"karta egasi"))),
     copyBtn,
+    h("div",{class:"dnt-ask"},
+      h("p",{class:"dnt-ask-t"},h("b",null,"Bitta iltimos: "),"ötkazma qilsangiz, imkon bölsa izohga ",h("b",{class:"dnt-tag"},"Yozgin")," deb yozing yoki bizga qisqa xabar bering. Şunda donatingiz yetib kelganini bilamiz."),
+      h("a",{class:"btn sm dnt-msg",href:"https://t.me/Sayyora_Sunnatilloyevna",target:"_blank",rel:"noopener"},"✉ Donat qildim, xabar beraman")),
     h("div",{class:"dnt-note"},h("span",{class:"dnt-i","aria-hidden":"true"},"i"),h("span",null,h("b",null,"Bu majburiy töl emas. "),"Platforma hamma uçun bepul bölib qoladi. Donat platforma rivoji, server va yangi imkoniyatlar uçun ixtiyoriy yordam.")),
     h("p",{class:"dnt-thanks"},"Rahmat! Siz bilan platforma yanada yaxşi böladi ",h("span",{class:"dnt-heart sm","aria-hidden":"true"},"♥")));
   var ov=h("div",{class:"dnt-ov",id:"dntov",onclick:function(e){if(e.target===ov)close()}},sheet);
