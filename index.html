@@ -1153,7 +1153,7 @@ code.rkey{font:600 1.05rem/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monosp
 .admact{white-space:nowrap}
 .danger-t{color:#b4232a!important}
 .adm td:nth-child(6),.adm td:nth-child(7){white-space:nowrap}
-/* v60 donation: ask to mark the transfer */ .dnt-ask{margin:12px 0 0;padding:12px 14px;border-radius:14px;border:1px dashed rgba(255,214,102,.55);background:rgba(255,214,102,.08);color:#f3eefc;font-size:.9rem;line-height:1.5} .dnt-ask-t{margin:0 0 10px} .dnt-tag{display:inline-block;padding:0 8px;border-radius:8px;background:#ffd666;color:#1b1340;letter-spacing:.02em} .dnt-msg{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)} .dnt-msg:hover{background:rgba(255,255,255,.2)} /* v36 donation card */
+/* v61 research levels */ .rlv{display:block;font-size:.78rem;font-weight:700;color:var(--ok,#2e9e6a)} /* v60 donation: ask to mark the transfer */ .dnt-ask{margin:12px 0 0;padding:12px 14px;border-radius:14px;border:1px dashed rgba(255,214,102,.55);background:rgba(255,214,102,.08);color:#f3eefc;font-size:.9rem;line-height:1.5} .dnt-ask-t{margin:0 0 10px} .dnt-tag{display:inline-block;padding:0 8px;border-radius:8px;background:#ffd666;color:#1b1340;letter-spacing:.02em} .dnt-msg{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)} .dnt-msg:hover{background:rgba(255,255,255,.2)} /* v36 donation card */
 .dnt-ov{position:fixed;inset:0;z-index:9000;background:rgba(10,14,40,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;box-sizing:border-box;animation:dntfade .2s ease}
 @media (min-width:700px){.dnt-ov{align-items:center}}
 .dnt-sheet{width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,#1b1f4d,#14173a);color:#eef0ff;border-radius:24px;padding:14px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:dntup .28s ease;box-sizing:border-box}
@@ -3372,7 +3372,7 @@ renderCheck=function(root){
     s1,s2,s3,go_,qFile,aFile))};
 
 /* ===== v24: progress backup on the server, sign-in code, error reports, feedback ===== */
-var APP_VER="60";
+var APP_VER="61";
 var SYNC={timer:null,busy:!1,restoring:!1};
 function syncMeta(){try{return JSON.parse(localStorage.getItem("ws.sync")||"{}")||{}}catch(e){return{}}}
 function setSyncMeta(m){try{localStorage.setItem("ws.sync",JSON.stringify(m))}catch(e){}}
@@ -4506,6 +4506,17 @@ navTrack=function(){if(POPNAV){POPNAV=!1;var x=location.hash||"#/",i=NAVSTACK.la
    with paired statistics (mean, SD, t-test, p, Cohen's d, 95% CI, Wilcoxon) and CSV files for Excel or SPSS. */
 var RES_PART={p1_informal:"CEFR Task 1.1",p1_formal:"CEFR Task 1.2",p2_blog:"CEFR Task 2",ielts_gt_t1:"IELTS Task 1 (xat)",ielts_ac_t1:"IELTS Task 1 (Academic)",ielts_t2:"IELTS Task 2",mock:"Mock test (umumiy)",placement:"Daraja testi"};
 var RES_LV=["A1","A2","B1","B2","C1"];
+/* v61: show research results on the real exam scales (CEFR 75, IELTS band) instead of % */
+var RES_CONV=[[0,0],[0.5,10],[1,14],[1.5,18],[2,21],[2.5,25],[3,28],[3.5,31],[4,33],[4.5,35],[5,37],[5.5,38],[6,40],[6.5,42],[7,43],[7.5,45],[8,47],[8.5,49],[9,50],[9.5,51],[10,53],[10.5,55],[11,57],[11.5,59],[12,61],[12.5,62],[13,63],[13.5,64],[14,65],[14.5,67],[15,69],[15.5,72],[16,75]];
+function resConvRows(){try{var c=window.__DRAFTUP_DATA__["data/criteria/uz_multilevel_2025.json"].conversion.rows;if(c&&c.length>10)return c.map(function(r){return[r.raw,r.std]})}catch(e){}return RES_CONV}
+function res75(r){var mx=+r.max||0,sc=+r.score;if(!isFinite(sc))return NaN;
+  if(r.part==="mock"&&mx===75)return sc;
+  if(!mx)mx=r.part==="mock"?16:resMax(r.part);
+  var raw=Math.round(Math.min(16,Math.max(0,sc/mx*16))*2)/2,rows=resConvRows();
+  for(var i=0;i<rows.length;i++)if(rows[i][0]===raw)return rows[i][1];return rows[rows.length-1][1]}
+function resLevel(tr,v){if(v==null||!isFinite(v))return"";
+  if(tr==="ielts")return"Band "+(Math.round(v*2)/2);
+  return v>=65?"C1":v>=51?"B2":v>=38?"B1":"B1 dan past"}
 function resTrack(p){return/^ielts/.test(p)?"ielts":"cefr"}
 function resMax(p){return/^ielts/.test(p)?9:p==="p2_blog"?6:5}
 function resFromState(st){st=st||get();var out=[];
@@ -4606,7 +4617,7 @@ function researchPanel(H){
     var onlyAi=h("input",{type:"checkbox"});onlyAi.checked=RES_VIEW.ai;selTrack.value=RES_VIEW.track;
     var out=h("div",{class:"stack"});
     function fillParts(){var tr=selTrack.value;clear(selPart);
-      selPart.append(h("option",{value:"all"},"Barça yoziş topşiriqlari (% da)"));
+      selPart.append(h("option",{value:"all"},tr==="cefr"?"Barça yoziş topşiriqlari (75 ballik şkalada)":"Barça yoziş topşiriqlari (band şkalasida)"));
       Object.keys(RES_PART).filter(function(p){return p==="mock"||p==="placement"?(p==="mock"||tr==="cefr"):resTrack(p)===tr}).forEach(function(p){selPart.append(h("option",{value:p},RES_PART[p]))})
       selPart.value=RES_VIEW.part;if(selPart.value!==RES_VIEW.part)selPart.value="all"}
     function who(email){var u=users[email]||{};return u.fullname||u.nick||email}
@@ -4615,14 +4626,14 @@ function researchPanel(H){
     function draw(){var tr=selTrack.value,pt=selPart.value;clear(out);RES_VIEW.track=tr;RES_VIEW.part=pt;RES_VIEW.ai=onlyAi.checked;
       var R0=rows.filter(function(r){if(r.track!==tr)return!1;if(pt==="all")return r.part!=="mock"&&r.part!=="placement";return r.part===pt}),
         R=R0.filter(function(r){return!onlyAi.checked||r.ai});
-      var val=function(r){return pt==="all"?r.score/(r.max||1)*100:r.score};
+      var val=function(r){return tr==="cefr"?res75(r):(+r.max&&+r.max!==9?r.score/r.max*9:r.score)};
       var by={};R.forEach(function(r){(by[r.email]=by[r.email]||[]).push(r)});
       var L=Object.keys(by).map(function(e){var a=by[e].sort(function(x,y){return x.at-y.at}),f=a[0],l=a[a.length-1],pl=rows.filter(function(r){return r.email===e&&r.part==="placement"})[0];
         var ys=a.map(val),xs=a.map(function(_,i){return i+1}),ds=a.map(function(r){return(r.at-f.at)/864e5});
         return{email:e,first:f,last:l,n:a.length,all:a,ys:ys,best:Math.max.apply(null,ys),pre:ys[0],post:ys[ys.length-1],days:Math.round((l.at-f.at)/864e5),lv:pl?pl.crit.level:"",
           slope:stSlope(xs,ys),wslope:ds[ds.length-1]>0.5?stSlope(ds,ys)*7:null}});
       var P=L.filter(function(x){return x.n>=2}),S=stPaired(P.map(function(x){return x.pre}),P.map(function(x){return x.post}));
-      var unit=pt==="all"?"%":pt==="mock"?(tr==="ielts"?"band":"ball (75)"):tr==="ielts"?"band":"ball";
+      var unit=tr==="ielts"?"band":"ball";var unitH=tr==="ielts"?"band, 9 dan":"ball, 75 dan";
       var SL=P.map(function(x){return x.slope}).filter(function(v){return v!=null&&isFinite(v)});
       out.append(h("p",{class:"small",style:"margin:0"},"Öquvçilar: ",h("b",null,String(L.length))," · kamida 2 marta tekşirtganlar (juft taqqoslaş uçun): ",h("b",null,String(P.length)),
         " · tekşiruvlar: ",h("b",null,String(R.length)),R0.length>R.length?h("span",{class:"muted"}," (AI işlamagan paytdagi yana "+(R0.length-R.length)+" ta tekşiruv hisobga olinmadi)"):null,SL.length?h("span",null," · örtaça ösiş sur'ati: ",h("b",null,(stMean(SL)>=0?"+":"")+f2(stMean(SL))+" "+unit)," har bir yangi tekşiruvda"):null));
@@ -4638,13 +4649,14 @@ function researchPanel(H){
           S.n<10?h("p",{class:"flag warn small",style:"margin:0"},"Hozir faqat "+S.n+" kişi bor. Işonçli statistik xulosa uçun kamida 10–15, yaxşisi 30 nafar iştirokçi tavsiya etiladi."):null)}
       else out.append(h("p",{class:"small muted",style:"margin:0"},"Juft taqqoslaş uçun kamida 2 nafar öquvçi şu turdagi topşiriqni kamida 2 marta tekşirtgan bölişi kerak."));
       var tb=h("tbody",null,L.sort(function(a,b){return(b.post-b.pre)-(a.post-a.pre)}).map(function(x){var dlt=x.post-x.pre;
-        return h("tr",null,h("td",null,who(x.email),h("div",{class:"tiny muted"},codeOf(x.email))),tr==="cefr"?h("td",null,x.lv||"–"):null,h("td",null,f2(x.pre),h("span",{class:"rdate"},tashDay(x.first.at))),h("td",null,f2(x.post),h("span",{class:"rdate"},tashDay(x.last.at))),
-          h("td",null,h("b",{style:"color:"+(x.n<2?"inherit":dlt>0?"var(--ok)":dlt<0?"var(--err)":"inherit")},x.n<2?"–":(dlt>=0?"+":"")+f2(dlt))),h("td",null,f2(x.best)),h("td",null,String(x.n)),h("td",null,String(x.days)),h("td",null,String(act(x.email)||"–")),h("td",{class:"tiny",style:"min-width:140px"},x.ys.map(function(v){return(Math.round(v*10)/10).toString()}).join(" → ")))}));
-      out.append(h("div",{class:"tablewrap"},h("table",{class:"t"},h("thead",null,h("tr",null,["Öquvçi"].concat(tr==="cefr"?["Daraja testi"]:[],["Boşlanğiç ("+unit+")","Hozirgi ("+unit+")","Özgariş","Eng yaxşi","Tekşiruv","Neça kunda","Faol kun","Ösiş yöli"]).map(function(x){return h("th",null,x)}))),tb)));
+        return h("tr",null,h("td",null,who(x.email),h("div",{class:"tiny muted"},codeOf(x.email))),tr==="cefr"?h("td",null,x.lv||"–"):null,h("td",null,f2(x.pre),h("span",{class:"rlv"},resLevel(tr,x.pre)),h("span",{class:"rdate"},tashDay(x.first.at))),h("td",null,f2(x.post),h("span",{class:"rlv"},resLevel(tr,x.post)),h("span",{class:"rdate"},tashDay(x.last.at))),
+          h("td",null,h("b",{style:"color:"+(x.n<2?"inherit":dlt>0?"var(--ok)":dlt<0?"var(--err)":"inherit")},x.n<2?"–":(dlt>=0?"+":"")+f2(dlt))),h("td",null,f2(x.best),h("span",{class:"rlv"},resLevel(tr,x.best))),h("td",null,String(x.n)),h("td",null,String(x.days)),h("td",null,String(act(x.email)||"–")),h("td",{class:"tiny",style:"min-width:140px"},x.ys.map(function(v){return(Math.round(v*10)/10).toString()}).join(" → ")))}));
+      out.append(h("p",{class:"tiny muted",style:"margin:0"},tr==="cefr"?"Natijalar imtihonning 75 ballik şkalasida. Bitta topşiriq balli (Task 1.1 va 1.2: 0–5, Task 2: 0–6) 16 ballik jami ulişiga keltirilib, rasmiy jadval böyiça 75 ballik ekvivalentga ötkazilgan. Darajalar: C1 65–75, B2 51–64, B1 38–50.":"Natijalar IELTS band şkalasida (0–9), 0.5 qadam bilan."));
+      out.append(h("div",{class:"tablewrap"},h("table",{class:"t"},h("thead",null,h("tr",null,["Öquvçi"].concat(tr==="cefr"?["Daraja testi"]:[],["Boşlanğiç ("+unitH+")","Hozirgi ("+unitH+")","Özgariş","Eng yaxşi","Tekşiruv","Neça kunda","Faol kun","Ösiş yöli"]).map(function(x){return h("th",null,x)}))),tb)));
       var csvq=function(v){v=String(v==null?"":v);return/[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
       out.append(h("div",{class:"row"},
-        h("button",{class:"btn sm",onclick:function(){var head=["name","email","code","track","measure","registered","entry_level","pre","pre_date","post","post_date","change","change_percent","best","checks","days","active_days","first_visit","last_visit","growth_per_check","growth_per_week","consent"];
-          var body=L.map(function(x){var u=users[x.email]||{};var v=vis[x.email]||{};return[who(x.email),x.email,codeOf(x.email),tr,pt,u.created?tashDay(u.created):"",x.lv,f2(x.pre),tashDay(x.first.at),f2(x.post),tashDay(x.last.at),x.n<2?"":f2(x.post-x.pre),x.n<2||!x.pre?"":f2((x.post-x.pre)/x.pre*100),f2(x.best),x.n,x.days,v.n||0,v.first||"",v.last||"",x.n<2?"":f2(x.slope),x.wslope==null?"":f2(x.wslope),u.consent?1:0].map(csvq).join(",")});
+        h("button",{class:"btn sm",onclick:function(){var head=["name","email","code","track","measure","registered","entry_level","pre","pre_date","post","post_date","change","change_percent","best","checks","days","active_days","first_visit","last_visit","growth_per_check","growth_per_week","consent","scale","pre_level","post_level"];
+          var body=L.map(function(x){var u=users[x.email]||{};var v=vis[x.email]||{};return[who(x.email),x.email,codeOf(x.email),tr,pt,u.created?tashDay(u.created):"",x.lv,f2(x.pre),tashDay(x.first.at),f2(x.post),tashDay(x.last.at),x.n<2?"":f2(x.post-x.pre),x.n<2||!x.pre?"":f2((x.post-x.pre)/x.pre*100),f2(x.best),x.n,x.days,v.n||0,v.first||"",v.last||"",x.n<2?"":f2(x.slope),x.wslope==null?"":f2(x.wslope),u.consent?1:0,tr==="cefr"?"75":"band 9",resLevel(tr,x.pre),resLevel(tr,x.post)].map(csvq).join(",")});
           download("tadqiqot-oldin-keyin-"+tr+"-"+pt+".csv","﻿"+head.join(",")+"\n"+body.join("\n"))}},"Excel/SPSS: har öquvçi bir qator (oldin–keyin)"),
         h("button",{class:"btn sm",onclick:function(){var keys={};R.forEach(function(r){Object.keys(r.crit||{}).forEach(function(k){keys[k]=1})});var ck=Object.keys(keys);
           var head=["name","code","track","part","kind","date","time","day_no","score","max","percent","words","ai"].concat(ck.map(function(k){return"crit_"+k}));
@@ -4664,7 +4676,7 @@ function researchPanel(H){
       out.append(h("details",{class:"fold"},h("summary",null,"Bu böyimdan dissertatsiyada qanday foydalaniş"),
         h("ul",{class:"small",style:"margin:6px 0 0"},
           h("li",null,"Boşlanğiç natija: öquvçining şu turdagi birinçi AI tekşiruvi. Hozirgi natija: oxirgi tekşiruvi. Ikkalasi juftlangan (oldin–keyin) taqqoslaşga kiradi."),
-          h("li",null,"«Barça yoziş topşiriqlari (% da)» turli topşiriqlarni bir şkalaga keltiradi: ball ÷ maksimal ball × 100."),
+          h("li",null,"CEFR natijalari 75 ballik şkalada, IELTS natijalari band şkalasida (0–9) beriladi. Bitta CEFR topşiriğining balli 16 ballik jami ulişiga keltirilib, rasmiy jadval böyiça 75 ballik ekvivalentga ötkaziladi."),
           h("li",null,"t-test normal taqsimotni talab qiladi; iştirokçilar kam (n < 30) bölsa, Wilcoxon natijasini ham keltiring."),
           h("li",null,"Cohen d: 0.2 kiçik, 0.5 örta, 0.8 va undan yuqori katta samara."),
           h("li",null,"«Ösiş jadvali» har bir öquvçining boşlanğiç natijasidan keyingi barça natijalarini ketma-ket körsatadi: ösiş grafigi va takroriy ölçovlar tahlili (repeated measures ANOVA, Friedman testi) uçun."),
